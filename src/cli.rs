@@ -56,6 +56,8 @@ pub enum Command {
         #[arg(long, default_value = ".", help = "Folder to save received files into")]
         out: PathBuf,
     },
+    #[command(about = "Update edr to the latest version")]
+    Update,
 }
 
 #[derive(Subcommand)]

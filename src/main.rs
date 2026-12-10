@@ -7,6 +7,7 @@ mod sender;
 mod session;
 mod terminal;
 mod ui;
+mod update;
 
 use anyhow::{bail, Result};
 use clap::Parser;
@@ -14,6 +15,9 @@ use clap::Parser;
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = cli::Cli::parse();
+    if !matches!(args.command, cli::Command::Update) {
+        update::notify_if_outdated();
+    }
     match args.command {
         cli::Command::Make { what: None | Some(cli::MakeTarget::Share) } | cli::Command::Share => {
             session::make_share().await
@@ -35,5 +39,6 @@ async fn main() -> Result<()> {
             }
         }
         cli::Command::Receive { port, out } => receiver::receive(port, out).await,
+        cli::Command::Update => update::run_update(),
     }
 }
