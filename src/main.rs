@@ -15,9 +15,9 @@ use clap::Parser;
 async fn main() -> Result<()> {
     let args = cli::Cli::parse();
     match args.command {
-        cli::Command::Make {
-            what: cli::MakeTarget::Share,
-        } => session::make_share().await,
+        cli::Command::Make { what: None | Some(cli::MakeTarget::Share) } | cli::Command::Share => {
+            session::make_share().await
+        }
         cli::Command::Connect { id, host } => session::connect(id, host).await,
         cli::Command::Send {
             paths,

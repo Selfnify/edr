@@ -13,8 +13,10 @@ pub enum Command {
     #[command(about = "Create a share ID, or send files directly to a receiver")]
     Make {
         #[command(subcommand)]
-        what: MakeTarget,
+        what: Option<MakeTarget>,
     },
+    #[command(about = "Create a share ID and wait for a device to connect")]
+    Share,
     #[command(about = "Connect to a share using its 5-digit ID")]
     Connect {
         #[arg(help = "5-digit share ID shown by edr make share")]
