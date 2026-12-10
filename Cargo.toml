@@ -1,0 +1,12 @@
+[package]
+name = "edr"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+indicatif = "0.17"
+tokio = { version = "1", features = ["full"] }
+walkdir = "2"
+rand = "0.9"
