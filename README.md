@@ -44,3 +44,7 @@ edr send <folder> --back-to-you <destination> --move
 ```
 cargo build --release
 ```
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
