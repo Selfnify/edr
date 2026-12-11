@@ -18,6 +18,7 @@ const RULES: &[(&str, &str)] = &[
     ("refusing to copy", "the source and destination are the same folder. Choose a different destination."),
     ("--move needs --back-to-you", "add a destination, for example: edr send <folder> --back-to-you <dest> --move"),
     ("use either --to", "send over the network with --to <ip:port>, or copy on this laptop with --back-to-you <folder>."),
+    ("Access is denied", "Windows has edr locked. Close any other window running edr, then try again."),
     ("cargo was not found", "install Rust from https://rustup.rs, or run the install command from the README again."),
     ("update failed", "check your internet connection, then run edr update again."),
     ("No such file or directory", "that path does not exist. Check the spelling, or drag the folder into the terminal."),

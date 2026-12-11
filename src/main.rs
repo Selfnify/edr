@@ -16,6 +16,7 @@ use clap::Parser;
 
 #[tokio::main]
 async fn main() {
+    update::remove_old_exe();
     let args = cli::Cli::parse();
     if !matches!(args.command, cli::Command::Update) {
         update::notify_if_outdated();

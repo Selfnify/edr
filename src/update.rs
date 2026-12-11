@@ -1,4 +1,6 @@
 use anyhow::{bail, Result};
+use std::fs;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 const REPO_URL: &str = "https://github.com/Selfnify/edr";
@@ -34,15 +36,41 @@ pub fn run_update() -> Result<()> {
         bail!("cargo was not found. Reinstall edr with:\n  {INSTALL_COMMAND}");
     }
 
-    let status = Command::new("cargo")
+    let parked = park_running_exe();
+    let result = Command::new("cargo")
         .args(["install", "--git", REPO_URL, "--locked", "--force"])
-        .status()?;
-    if !status.success() {
+        .status();
+    let succeeded = matches!(&result, Ok(status) if status.success());
+    if !succeeded {
+        if let Some((exe, old)) = &parked {
+            let _ = fs::rename(old, exe);
+        }
         bail!("update failed. Try again, or reinstall with:\n  {INSTALL_COMMAND}");
     }
 
     println!("edr is now up to date.");
     Ok(())
+}
+
+pub fn remove_old_exe() {
+    #[cfg(windows)]
+    if let Ok(exe) = std::env::current_exe() {
+        let _ = fs::remove_file(exe.with_extension("exe.old"));
+    }
+}
+
+#[cfg(windows)]
+fn park_running_exe() -> Option<(PathBuf, PathBuf)> {
+    let exe = std::env::current_exe().ok()?;
+    let old = exe.with_extension("exe.old");
+    let _ = fs::remove_file(&old);
+    fs::rename(&exe, &old).ok()?;
+    Some((exe, old))
+}
+
+#[cfg(not(windows))]
+fn park_running_exe() -> Option<(PathBuf, PathBuf)> {
+    None
 }
 
 fn cargo_available() -> bool {
