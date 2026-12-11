@@ -17,6 +17,7 @@ const DISCOVERY_PORT: u16 = 7879;
 const DATA_PORT: u16 = 7880;
 
 pub async fn make_share() -> Result<()> {
+    crate::firewall::ensure_open();
     let id = rand::rng().random_range(10_000..100_000).to_string();
 
     let control = TcpListener::bind(("0.0.0.0", CONTROL_PORT))
@@ -80,6 +81,7 @@ pub async fn make_share() -> Result<()> {
 }
 
 pub async fn connect(id: String, host: Option<String>) -> Result<()> {
+    crate::firewall::ensure_open();
     if id.len() != 5 || !id.chars().all(|c| c.is_ascii_digit()) {
         bail!("the share ID must be 5 digits");
     }

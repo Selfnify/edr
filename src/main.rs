@@ -1,4 +1,5 @@
 mod cli;
+mod firewall;
 mod local;
 mod meter;
 mod protocol;
