@@ -14,6 +14,7 @@ use tokio::net::{TcpListener, TcpStream, UdpSocket};
 
 const CONTROL_PORT: u16 = 7878;
 const DISCOVERY_PORT: u16 = 7879;
+const DATA_PORT: u16 = 7880;
 
 pub async fn make_share() -> Result<()> {
     let id = rand::rng().random_range(10_000..100_000).to_string();
@@ -87,8 +88,10 @@ pub async fn connect(id: String, host: Option<String>) -> Result<()> {
         None => discover(&id).await?,
     };
 
-    let data = TcpListener::bind(("0.0.0.0", 0)).await?;
-    let data_port = data.local_addr()?.port();
+    let data = TcpListener::bind(("0.0.0.0", DATA_PORT))
+        .await
+        .with_context(|| format!("cannot listen on port {DATA_PORT} (is another connect running?)"))?;
+    let data_port = DATA_PORT;
 
     let stream = TcpStream::connect((host.as_str(), CONTROL_PORT))
         .await

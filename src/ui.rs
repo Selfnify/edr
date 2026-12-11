@@ -125,7 +125,11 @@ impl Ui {
     }
 
     pub fn warn(&self, msg: impl AsRef<str>) {
-        self.println(format!("warning: {}", msg.as_ref()));
+        let msg = msg.as_ref();
+        self.println(format!("warning: {msg}"));
+        if let Some(tip) = crate::tips::for_message(msg) {
+            self.println(format!("tip: {tip}"));
+        }
     }
 
     pub fn summary(&self, verb: &str, ok: usize, failed: usize) {

@@ -6,6 +6,7 @@ mod receiver;
 mod sender;
 mod session;
 mod terminal;
+mod tips;
 mod ui;
 mod update;
 
@@ -13,12 +14,23 @@ use anyhow::{bail, Result};
 use clap::Parser;
 
 #[tokio::main]
-async fn main() -> Result<()> {
+async fn main() {
     let args = cli::Cli::parse();
     if !matches!(args.command, cli::Command::Update) {
         update::notify_if_outdated();
     }
-    match args.command {
+    if let Err(e) = run(args.command).await {
+        let message = format!("{e:#}");
+        eprintln!("Error: {message}");
+        if let Some(tip) = tips::for_message(&message) {
+            eprintln!("tip: {tip}");
+        }
+        std::process::exit(1);
+    }
+}
+
+async fn run(command: cli::Command) -> Result<()> {
+    match command {
         cli::Command::Make { what: None | Some(cli::MakeTarget::Share) } | cli::Command::Share => {
             session::make_share().await
         }
